@@ -1,0 +1,42 @@
+[package]
+name = "infero"
+repo = "ecmwf/infero"
+visibility = "public"
+compiler-inputs = ["cxx-compiler"]
+allow-stale-deps = true
+ci-schedule = "from-dependencies+18"
+ci-pre-commit = false
+
+[[deps]]
+repo = "ecmwf/eckit"
+package = "eckit"
+ref = "develop"
+compiler-inputs = ["cxx-compiler"]
+
+[[deps]]
+repo = "ecmwf/fckit"
+package = "fckit"
+ref = "develop"
+compiler-inputs = ["cxx-compiler"]
+when = { fortran-compiler = ["gfortran-13"] }
+
+[matrix.build]
+triggers = ["upstream-change", "rebuild-request"]
+
+[matrix.build.defaults]
+job-script = "./.ci/runner/build.sh.j2"
+build-type = "RelWithDebInfo"
+runs-on = "ubuntu-latest"
+
+[[matrix.build.include]]
+cxx-compiler = "clang++-18"
+c-compiler = "clang-18"
+container = "eccr.ecmwf.int/public-ci-images/ubuntu24.04-clang18:latest"
+platform = "ubuntu-24.04"
+
+[[matrix.build.include]]
+cxx-compiler = "g++-13"
+c-compiler = "gcc-13"
+fortran-compiler = "gfortran-13"
+container = "eccr.ecmwf.int/public-ci-images/ubuntu24.04-gcc13-gfortran13:latest"
+platform = "ubuntu-24.04"
