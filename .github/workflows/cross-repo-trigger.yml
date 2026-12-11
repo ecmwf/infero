@@ -115,7 +115,7 @@ env:
 
 jobs:
   resolve:
-    if: (inputs.rebuild-request) && !inputs.resolved
+    if: (contains(fromJSON(inputs.from-jobs), 'eckit/build') || contains(fromJSON(inputs.from-jobs), 'ecbuild/build') || contains(fromJSON(inputs.from-jobs), 'stack-deps/build') || inputs.rebuild-request) && !inputs.resolved
     runs-on: ubuntu-latest
     outputs:
       ref: ${{ steps.r.outputs.own-sha }}
@@ -128,7 +128,7 @@ jobs:
           client-id: ${{ vars.CI_READER_APP_CLIENT_ID }}
           private-key: ${{ secrets.CI_READER_APP_PRIVATE_KEY }}
           repositories: ecbuild,eckit,fckit,infero,stack-dependencies
-          permissions: contents:read actions:read
+          permissions: contents:read actions:read pull-requests:read
       - id: pick
         uses: ecmwf/ci-infrastructure/actions/pick-ref@main
         with:
@@ -165,7 +165,7 @@ jobs:
 
   infero__build:
     needs: [resolve, rebuild-producers]
-    if: ${{ !failure() && !cancelled() && (inputs.rebuild-request) }}
+    if: ${{ !failure() && !cancelled() && (contains(fromJSON(inputs.from-jobs), 'eckit/build') || contains(fromJSON(inputs.from-jobs), 'ecbuild/build') || contains(fromJSON(inputs.from-jobs), 'stack-deps/build') || inputs.rebuild-request) }}
     name: infero/build (${{ matrix._resolved['job-name'] }})
     runs-on: ${{ matrix['runs-on'] }}
     container:
@@ -211,7 +211,7 @@ jobs:
 
   check-start__infero__build:
     needs: [resolve]
-    if: ${{ !failure() && !cancelled() && (inputs.rebuild-request) && github.event_name == 'workflow_dispatch' && inputs.from-jobs != '[]' }}
+    if: ${{ !failure() && !cancelled() && (contains(fromJSON(inputs.from-jobs), 'eckit/build') || contains(fromJSON(inputs.from-jobs), 'ecbuild/build') || contains(fromJSON(inputs.from-jobs), 'stack-deps/build') || inputs.rebuild-request) && github.event_name == 'workflow_dispatch' && inputs.from-jobs != '[]' }}
     runs-on: ubuntu-latest
     permissions: {}
     outputs:
